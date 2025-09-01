@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ulangan Harian Kelas IX Mata Pelajaran SKI</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #e0e0e0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    #start-page, #quiz-page {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      backdrop-filter: blur(8px);
+      text-align: center;
+      width: 90%;
+      max-width: 600px;
+      animation: fadeIn 1s ease;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: scale(0.95);}
+      to {opacity: 1; transform: scale(1);}
+    }
+    img {
+      width: 120px;
+      height: auto;
+      margin-bottom: 15px;
+    }
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      color: #00eaff;
+      text-shadow: 0 0 10px #00eaff;
+    }
+    label {
+      display: block;
+      margin: 10px 0;
+    }
+    input[type="text"] {
+      padding: 8px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      width: 80%;
+      max-width: 250px;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 12px;
+      background: #00eaff;
+      color: #0f2027;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 0 12px #00eaff;
+    }
+    button:hover {
+      background: #00bcd4;
+      box-shadow: 0 0 20px #00eaff;
+    }
+    #quiz p {
+      text-align: left;
+      margin: 15px 0 5px;
+      font-weight: bold;
+    }
+    #quiz label {
+      text-align: left;
+      display: block;
+      margin: 5px 0;
+    }
+    #result {
+      margin-top: 20px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #00ff99;
+      white-space: pre-line;
+    }
+    .feedback {
+      margin: 5px 0 15px;
+      padding: 8px;
+      border-radius: 8px;
+    }
+    .correct {
+      background: rgba(0, 255, 0, 0.1);
+      border-left: 4px solid #00ff99;
+    }
+    .incorrect {
+      background: rgba(255, 0, 0, 0.1);
+      border-left: 4px solid #ff4d4d;
+    }
+  </style>
+</head>
+<body>
+  <div id="start-page">
+    <img src="logo.jpg" alt="Logo">
+    <h1>Ulangan Harian Kelas IX Mata Pelajaran SKI</h1>
+    <p>Silakan isi identitas terlebih dahulu:</p>
+    <label>Nama: <input type="text" id="nama"></label>
+    <label>Kelas: <input type="text" id="kelas"></label>
+    <label>No. Absen: <input type="text" id="absen"></label>
+    <button onclick="startQuiz()">Mulai</button>
+  </div>
+
+  <div id="quiz-page" style="display:none;">
+    <div id="quiz"></div>
+    <button onclick="finishQuiz()">Selesai</button>
+    <div id="result"></div>
+    <button id="downloadBtn" style="display:none;" onclick="downloadResult()">Download Hasil</button>
+  </div>
+
+  <script>
+    let studentData = { nama: "", kelas: "", absen: "" };
+
+    const questions = [
+      // Soal Agama Nusantara Sebelum Islam
+      {
+        id: "n1",
+        q: "Sebelum kedatangan Islam, agama yang banyak dianut oleh masyarakat Nusantara adalah…",
+        options: [
+          "Hindu dan Buddha",
+          "Kristen dan Katolik",
+          "Konghucu dan Taoisme",
+          "Zoroaster dan Yahudi",
+        ],
+        answer: 0
+      },
+      {
+        id: "n2",
+        q: "Kerajaan besar di Nusantara yang bercorak Hindu-Buddha sebelum Islam berkembang adalah…",
+        options: [
+          "Majapahit dan Sriwijaya",
+          "Demak dan Banten",
+          "Mataram Islam dan Pajang",
+          "Samudera Pasai dan Aceh",
+        ],
+        answer: 0
+      },
+      {
+        id: "n3",
+        q: "Candi-candi yang banyak ditemukan di Jawa dan Sumatera merupakan peninggalan…",
+        options: [
+          "Kebudayaan Hindu-Buddha",
+          "Kebudayaan Islam",
+          "Kebudayaan Kristen",
+          "Kebudayaan Animisme murni",
+        ],
+        answer: 0
+      },
+
+      // Soal Ekonomi Nusantara Sebelum Islam
+      {
+        id: "e1",
+        q: "Mata pencaharian utama masyarakat Nusantara sebelum Islam adalah…",
+        options: [
+          "Bertani dan berdagang",
+          "Bekerja di pabrik",
+          "Menjadi pegawai negeri",
+          "Industri modern",
+        ],
+        answer: 0
+      },
+      {
+        id: "e2",
+        q: "Kerajaan Sriwijaya terkenal sebagai pusat…",
+        options: [
+          "Perdagangan dan pelayaran",
+          "Pertanian dan peternakan",
+          "Pertambangan emas",
+          "Industri tekstil",
+        ],
+        answer: 0
+      },
+      {
+        id: "e3",
+        q: "Aktivitas ekonomi masyarakat pesisir Nusantara sebelum Islam banyak bergantung pada…",
+        options: [
+          "Perdagangan maritim",
+          "Perkebunan kelapa sawit",
+          "Industri pariwisata",
+          "Teknologi digital",
+        ],
+        answer: 0
+      },
+
+      // Soal Teori Masuknya Islam di Nusantara
+      {
+        id: "t1",
+        q: "Teori Gujarat menyatakan bahwa Islam masuk ke Nusantara melalui pedagang dari…",
+        options: [
+          "India (Gujarat)",
+          "Arab (Mekkah)",
+          "Persia (Iran)",
+          "Cina",
+        ],
+        answer: 0
+      },
+      {
+        id: "t2",
+        q: "Teori Mekah berpendapat bahwa Islam dibawa langsung dari…",
+        options: [
+          "Arab",
+          "India",
+          "Persia",
+          "Afrika",
+        ],
+        answer: 0
+      },
+      {
+        id: "t3",
+        q: "Salah satu bukti teori Persia adalah adanya tradisi peringatan 10 Muharram yang disebut…",
+        options: [
+          "Tabut",
+          "Sekaten",
+          "Ngaben",
+          "Sedekah Laut",
+        ],
+        answer: 0
+      },
+      {
+        id: "t4",
+        q: "Teori Cina tentang masuknya Islam diperkuat dengan adanya komunitas muslim di…",
+        options: [
+          "Kanton",
+          "Tokyo",
+          "Bangkok",
+          "Hanoi",
+        ],
+        answer: 0
+      },
+
+      // Soal Corak Keislaman dalam Seni dan Budaya
+      {
+        id: "s1",
+        q: "Salah satu corak seni budaya Islam di Indonesia yang berkembang di Jawa adalah…",
+        options: [
+          "Wayang kulit bernuansa Islami",
+          "Patung dewa-dewa Hindu",
+          "Upacara Ngaben",
+          "Candi Borobudur",
+        ],
+        answer: 0
+      },
+      {
+        id: "s2",
+        q: "Tradisi Sekaten yang diadakan di Yogyakarta dan Surakarta merupakan contoh…",
+        options: [
+          "Perpaduan budaya Islam dan Jawa",
+          "Budaya Hindu murni",
+          "Tradisi Buddha",
+          "Tradisi Eropa kolonial",
+        ],
+        answer: 0
+      },
+      {
+        id: "s3",
+        q: "Seni bangunan masjid di Indonesia banyak dipengaruhi oleh…",
+        options: [
+          "Arsitektur lokal Nusantara",
+          "Arsitektur Eropa abad pertengahan",
+          "Arsitektur piramida Mesir",
+          "Arsitektur Aztec",
+        ],
+        answer: 0
+      },
+
+      // Soal Corak Keislaman dalam Pendidikan
+      {
+        id: "p1",
+        q: "Salah satu lembaga pendidikan Islam tertua di Indonesia adalah…",
+        options: [
+          "Pesantren",
+          "Universitas modern",
+          "Sekolah Eropa",
+          "Perguruan tinggi negeri",
+        ],
+        answer: 0
+      },
+      {
+        id: "p2",
+        q: "Peran pesantren pada masa awal perkembangan Islam di Indonesia adalah…",
+        options: [
+          "Menyebarkan ajaran Islam dan mencetak ulama",
+          "Mengajarkan filsafat Yunani",
+          "Mengembangkan teknologi industri",
+          "Mengajarkan ilmu sihir",
+        ],
+        answer: 0
+      }
+    ];
+
+    function startQuiz(){
+      studentData.nama = document.getElementById("nama").value;
+      studentData.kelas = document.getElementById("kelas").value;
+      studentData.absen = document.getElementById("absen").value;
+      if(studentData.nama && studentData.kelas && studentData.absen){
+        document.getElementById("start-page").style.display = "none";
+        document.getElementById("quiz-page").style.display = "block";
+        loadQuestions();
+      } else {
+        alert("Harap isi semua identitas terlebih dahulu!");
+      }
+    }
+
+    function loadQuestions(){
+      const quizDiv = document.getElementById("quiz");
+      quizDiv.innerHTML = "";
+      questions.forEach((q, index) => {
+        const div = document.createElement("div");
+        div.innerHTML = `<p>${index+1}. ${q.q}</p>` +
+          q.options.map((opt,i)=>`<label><input type='radio' name='${q.id}' value='${i}'> ${opt}</label>`).join("");
+        quizDiv.appendChild(div);
+      });
+    }
+
+    function finishQuiz(){
+      let score = 0;
+      let answersText = "";
+      const quizDiv = document.getElementById("quiz");
+      quizDiv.innerHTML = "";
+      questions.forEach((q, idx) => {
+        const chosen = document.querySelector(`input[name='${q.id}']:checked`);
+        let chosenIndex = chosen ? parseInt(chosen.value) : null;
+        if(chosenIndex === q.answer){
+          score++;
+        }
+        let chosenText = chosen ? q.options[chosenIndex] : "Tidak dijawab";
+        answersText += `${idx+1}. ${q.q}
+Jawaban Anda: ${chosenText}
+Kunci Jawaban: ${q.options[q.answer]}
+
+`;
+
+        const feedbackDiv = document.createElement("div");
+        feedbackDiv.classList.add("feedback");
+        if(chosenIndex === q.answer){
+          feedbackDiv.classList.add("correct");
+          feedbackDiv.innerHTML = `<p>${idx+1}. ${q.q}</p><p><b>Jawaban Anda:</b> ${chosenText} ✔️</p>`;
+        } else {
+          feedbackDiv.classList.add("incorrect");
+          feedbackDiv.innerHTML = `<p>${idx+1}. ${q.q}</p><p><b>Jawaban Anda:</b> ${chosenText} ❌</p><p><b>Kunci Jawaban:</b> ${q.options[q.answer]}</p>`;
+        }
+        quizDiv.appendChild(feedbackDiv);
+      });
+      document.getElementById("result").innerText = `Nama: ${studentData.nama}
+Kelas: ${studentData.kelas}
+Absen: ${studentData.absen}
+Skor Anda: ${score} dari ${questions.length}`;
+      document.getElementById("downloadBtn").style.display = "inline-block";
+      document.getElementById("downloadBtn").setAttribute("data-answers", answersText);
+      document.getElementById("downloadBtn").setAttribute("data-score", score);
+    }
+
+    function downloadResult(){
+      const score = document.getElementById("downloadBtn").getAttribute("data-score");
+      const answersText = document.getElementById("downloadBtn").getAttribute("data-answers");
+      const text = `Nama: ${studentData.nama}
+Kelas: ${studentData.kelas}
+Absen: ${studentData.absen}
+Skor: ${score} dari ${questions.length}
+
+Rincian Jawaban:
+${answersText}`;
+      const blob = new Blob([text], { type: "text/plain" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `Hasil_${studentData.nama}.txt`;
+      link.click();
+    }
+  </script>
+</body>
+</html>
